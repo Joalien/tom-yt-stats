@@ -1,0 +1,17 @@
+{"harness": "2.0", "platform": "android",
+  "name": "Tales of Memory",
+  "prompt": "Un widget pour la chaîne YouTube Tales of Memory : le nombre d'abonnés et les derniers commentaires lus dans youtube.json (https://raw.githubusercontent.com/Joalien/tom-yt-stats/main/youtube.json), la dernière vidéo et ses vues lues par le flux RSS de la chaîne. Change: Ok, j'aimerais que le widget soit 2 fois plus petit en hauteur. Et on a une sorte de carrousel, c'est-à-dire qu'on tourne entre les différents affichages. Donc on commence par le nombre d'abonnés de la chaîne, donc quelque chose d'assez générique. Et toutes les, je sais pas, genre 3 secondes, on passe à une vidéo. Donc on commence par la dernière vidéo, on affiche le nombre de vues, et les derniers commentaires, ou le dernier commentaire sur la vidéo. Et 3 secondes après, on passe sur celle d'avant, le nombre de vues, les commentaires, etc. Et plutôt que d'avoir un fond uni, je veux bien avoir la miniature de la vidéo comme fond pour le widget. Et je veux que ça ne parcoure que les vidéos qui contiennent des clips. Donc ça doit être une certaine playlist dans la chaîne YouTube. Pas besoin des titres parce qu'on a le fond du widget qui fait la miniature, donc on intuitera là le titre.",
+  "look": {
+    "level": 3,
+    "style": "Speech tags",
+    "move": "tag",
+    "idea": "One view at a time: the subscribers, then each clip with its views and latest comments",
+    "hero": "subscriber count, then the clip's views",
+    "archetype": "picture",
+    "palette": "white words on a dark veil over the thumbnail, the views on the band's yellow tag",
+    "type": "Default, label 15, hero 34 or 48 Bold, comments 13 or 15"
+  },
+  "hosts": ["raw.githubusercontent.com", "www.youtube.com", "i.ytimg.com"],
+  "connector": null,
+  "updates": [{"kind": "poll", "origin": "inferred", "minutes": 60}, {"kind": "clock", "origin": "inferred", "every": 15}]
+}

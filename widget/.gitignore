@@ -1,0 +1,6 @@
+# Produits par check.mjs à chaque vérification
+*.svg
+index.html
+preview.json
+kept/
+.rounds.json
