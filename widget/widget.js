@@ -2,9 +2,11 @@
 // One view at a time over the clip's thumbnail: the subscribers, then each clip from the newest, in turn every 15 minutes or by the arrow.
 const DATA = "https://raw.githubusercontent.com/Joalien/tom-yt-stats/main/youtube.json";
 const CLIPS = "https://www.youtube.com/feeds/videos.xml?playlist_id=PLi0uC9orNv2VaPjZgs0uIbibeL-G6uYvx";
+const FEED = "https://www.youtube.com/feeds/videos.xml?channel_id=UC1bliKVFQA3UtoPsMo4zwxg";   // its Shorts
 const CHANNEL = "https://www.youtube.com/channel/UC1bliKVFQA3UtoPsMo4zwxg";
 const WATCH = "https://www.youtube.com/watch?v=";
 const THUMB = id => "https://i.ytimg.com/vi/" + id + "/mqdefault.jpg";   // 16:9, with no black bands
+const SHORT = id => "https://i.ytimg.com/vi/" + id + "/oar2.jpg";   // a Short's picture, upright (1080x1920)
 const LOGO = "https://yt3.googleusercontent.com/xY8GELjiUKBYfSb7RpNG2e4lNR_BHr74QeST9GXEhGhyMqDafFLnlAhmsHir-yso58FQrSchttQ=s400-c-k-c0x00ffffff-no-rj";   // the channel's picture: the band's gold logo on black
 const STEP = 15 * 60000;
 const M = Modifier, { Normal, SemiBold, Bold } = FontWeight, mid = Alignment.CenterVertically;
@@ -33,13 +35,17 @@ const ENTITIES = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
 const unxml = s => s.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e) => e[0] !== "#" ? ENTITIES[e.toLowerCase()] ?? m : String.fromCodePoint(e[1].toLowerCase() === "x" ? parseInt(e.slice(2), 16) : +e.slice(1)));
 const pick = (xml, re) => (re.exec(xml) || [])[1];
 const flat = s => String(s ?? "").replace(/\s+/g, " ").trim();
+// NAMES. A clip's name without the band's name and the "(Official … Video)", which every clip has;
+// the song, which a clip and its Short share ("Candlelight — Tales of Memory · Forgotten Chapters").
+const short = t => t.replace(/\s*[–—·-]\s*Tales of Memory\b|\bTales of Memory\s*[–—·-]\s*/gi, " ").replace(/\s*\(official[^)]*\)/gi, "").replace(/\s+/g, " ").trim() || t;
+const song = t => short(t).replace(/\s*·.*$/, "").replace(/\s*\([^)]*\)/g, "").trim().toLowerCase();
 
 widget = {
-  initialState: { subs: null, comments: [], clips: [], turn: 0 }, refreshMinutes: 60,
+  initialState: { subs: null, comments: [], clips: [], turn: 0, shorts: {} }, refreshMinutes: 60,
   async load(ctx) {
-    const [a, b] = await Promise.all([fetch(DATA), fetch(CLIPS)]);
+    const [a, b, f] = await Promise.all([fetch(DATA), fetch(CLIPS), fetch(FEED)]);
     if (!a.ok || !b.ok) throw new Error("HTTP " + (a.ok ? b.status : a.status));
-    const data = await a.json(), xml = await b.text();
+    const data = await a.json(), xml = await b.text(), feed = f.ok ? await f.text() : "";
     if (typeof data?.subscribers !== "number") throw new Error("no subscribers");
     ctx.state.subs = data.subscribers;
     ctx.state.comments = (Array.isArray(data.comments) ? data.comments : []).filter(c => typeof c?.url === "string" && c.url.startsWith(WATCH)).slice(0, 20)
@@ -49,6 +55,13 @@ widget = {
       const views = pick(e, /<media:statistics views="(\d+)"/);
       return { id: pick(e, /<yt:videoId>([\w-]+)</), title: flat(unxml(pick(e, /<title>([^<]*)</) ?? "")), published: pick(e, /<published>([^<]+)</) ?? "", views: views == null ? null : +views };
     }).filter(c => c.id).sort((x, y) => y.published.localeCompare(x.published)).slice(0, 20);
+    // each song's Short, by its name; the feed holds only the last 15 videos, so the ones found before stay, and a live one gives way to the other
+    const shorts = { ...(ctx.state.shorts ?? {}) };
+    for (const [, e] of feed.matchAll(/<entry>([\s\S]*?)<\/entry>/g)) {
+      const id = pick(e, /<yt:videoId>([\w-]+)</), title = flat(unxml(pick(e, /<title>([^<]*)</) ?? "")), live = /\(live\)/i.test(title);
+      if (id && e.includes("/shorts/") && (!shorts[song(title)] || (shorts[song(title)].live && !live))) shorts[song(title)] = { id, live };
+    }
+    ctx.state.shorts = shorts;
   },
   actions: { async next(ctx) { ctx.state.turn = ((ctx.state.turn ?? 0) + 1) % 1000; } },
   // a new view each quarter of an hour
@@ -57,8 +70,6 @@ widget = {
     const W = ctx.width, H = ctx.height, E = edge(ctx), s = ctx.state, low = H < 160, wide = W >= 250, roomy = H >= 280;
     const num = v => new Intl.NumberFormat(ctx.locale).format(v);
     const day = when => { const d = dayOf(when, ctx.timeZone); return isNaN(d) ? "" : sayDay(d, "fr-FR", { day: "numeric", month: "short" }); };
-    // clip names without the band's name and the "(Official … Video)", which every clip has
-    const short = t => t.replace(/\s*[–—·-]\s*Tales of Memory\b|\bTales of Memory\s*[–—·-]\s*/gi, " ").replace(/\s*\(official[^)]*\)/gi, "").replace(/\s+/g, " ").trim() || t;
     const clips = s.clips ?? [], n = 1 + clips.length, at = ((Math.floor(ctx.now / STEP) + (s.turn ?? 0)) % n + n) % n, clip = at ? clips[at - 1] : null;
     // where this view stands and the arrow to the next one: on the right, else in a bar at the foot of a narrow cell
     const right = wide || low || (H < 200 && W >= 200), innerW = W - 2 * E, mw = right ? innerW - 52 : innerW;
@@ -97,9 +108,10 @@ widget = {
       : Column(M.fillMaxSize().padding({ horizontal: E, top: E, bottom: E - 4 }),
         Column(M.weight(1).fillMaxWidth(), main),
         Row(M.fillMaxWidth().heightIn({ min: 40 }), { verticalAlignment: mid, horizontalArrangement: Arrangement.spacedBy(8) }, Box(M.weight(1), where), next));
-    // behind a clip its thumbnail, behind the subscribers the whole logo on the black that it has
+    // behind a clip its thumbnail (in an upright cell its Short's, if it has one), behind the subscribers the whole logo on the black that it has
+    const upright = clip && H >= 1.5 * W ? s.shorts?.[song(clip.title)] : null;
     const frame = Box(M.fillMaxSize().background(clip ? K.ground : K.black),
-      clip ? Image(THUMB(clip.id), M.fillMaxSize(), { contentScale: ContentScale.Crop, contentDescription: "Miniature de " + short(clip.title) })
+      clip ? Image(upright ? SHORT(upright.id) : THUMB(clip.id), M.fillMaxSize(), { contentScale: ContentScale.Crop, contentDescription: "Miniature de " + short(clip.title) })
         : Image(LOGO, M.fillMaxSize(), { contentScale: ContentScale.Fit, contentDescription: "Logo de Tales of Memory" }),
       Box(M.fillMaxSize().background(K.veil)), body);
     return MaterialTheme({ colorScheme: { primary: K.accent, onPrimary: K.onAccent } }, Surface({ color: K.ground, contentColor: K.ink }, frame));
