@@ -1,6 +1,8 @@
 name: YouTube stats
 
 on:
+  # Chaque heure, à la 23e minute. GitHub lance l'Action au nom de l'auteur du
+  # dernier commit qui a modifié ce cron : son adresse doit être liée à un compte.
   schedule:
     - cron: "23 * * * *"
   workflow_dispatch:
