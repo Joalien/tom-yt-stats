@@ -5,10 +5,11 @@ const CLIPS = "https://www.youtube.com/feeds/videos.xml?playlist_id=PLi0uC9orNv2
 const CHANNEL = "https://www.youtube.com/channel/UC1bliKVFQA3UtoPsMo4zwxg";
 const WATCH = "https://www.youtube.com/watch?v=";
 const THUMB = id => "https://i.ytimg.com/vi/" + id + "/mqdefault.jpg";   // 16:9, with no black bands
+const LOGO = "https://yt3.googleusercontent.com/xY8GELjiUKBYfSb7RpNG2e4lNR_BHr74QeST9GXEhGhyMqDafFLnlAhmsHir-yso58FQrSchttQ=s400-c-k-c0x00ffffff-no-rj";   // the channel's picture: the band's gold logo on black
 const STEP = 15 * 60000;
 const M = Modifier, { Normal, SemiBold, Bold } = FontWeight, mid = Alignment.CenterVertically;
 // white words on a dark veil over the thumbnail, the views on the band's yellow
-const K = { ground: Color("#2F2601"), ink: Color.White, soft: Color(0xD9FFFFFF), veil: Brush.verticalGradient([Color(0x80000000), Color(0xD9000000)]), accent: Color("#F3D350"), onAccent: Color("#261F01") };
+const K = { ground: Color("#2F2601"), black: Color.Black, ink: Color.White, soft: Color(0xD9FFFFFF), veil: Brush.verticalGradient([Color(0x80000000), Color(0xD9000000)]), accent: Color("#F3D350"), onAccent: Color("#261F01") };
 // SYSTEM. E = edge(ctx).
 const edge = ctx => (ctx.width < 150 || ctx.height < 130 ? 16 : 20);
 const say = (text, size, weight, color, m = M, more) => Text(String(text), m, { fontSize: size, fontWeight: weight, color, letterSpacing: 0, maxLines: 1, overflow: TextOverflow.Ellipsis, ...(more?.maxLines > 1 && size < 20 ? { lineHeight: size * 1.3 } : {}), ...more });
@@ -59,7 +60,6 @@ widget = {
     // clip names without the band's name and the "(Official … Video)", which every clip has
     const short = t => t.replace(/\s*[–—·-]\s*Tales of Memory\b|\bTales of Memory\s*[–—·-]\s*/gi, " ").replace(/\s*\(official[^)]*\)/gi, "").replace(/\s+/g, " ").trim() || t;
     const clips = s.clips ?? [], n = 1 + clips.length, at = ((Math.floor(ctx.now / STEP) + (s.turn ?? 0)) % n + n) % n, clip = at ? clips[at - 1] : null;
-    const back = (clip ?? clips[0])?.id;
     // where this view stands and the arrow to the next one: on the right, else in a bar at the foot of a narrow cell
     const right = wide || low || (H < 200 && W >= 200), innerW = W - 2 * E, mw = right ? innerW - 52 : innerW;
     const next = n > 1 ? IconButton(M.size(40), { onClick: action("next") }, Icon("arrowRight", M.size(20), { tint: K.ink, contentDescription: "Vue suivante" })) : null;
@@ -97,8 +97,10 @@ widget = {
       : Column(M.fillMaxSize().padding({ horizontal: E, top: E, bottom: E - 4 }),
         Column(M.weight(1).fillMaxWidth(), main),
         Row(M.fillMaxWidth().heightIn({ min: 40 }), { verticalAlignment: mid, horizontalArrangement: Arrangement.spacedBy(8) }, Box(M.weight(1), where), next));
-    const frame = Box(M.fillMaxSize(),
-      back ? Image(THUMB(back), M.fillMaxSize(), { contentScale: ContentScale.Crop, contentDescription: clip ? "Miniature de " + short(clip.title) : "Miniature du dernier clip" }) : null,
+    // behind a clip its thumbnail, behind the subscribers the whole logo on the black that it has
+    const frame = Box(M.fillMaxSize().background(clip ? K.ground : K.black),
+      clip ? Image(THUMB(clip.id), M.fillMaxSize(), { contentScale: ContentScale.Crop, contentDescription: "Miniature de " + short(clip.title) })
+        : Image(LOGO, M.fillMaxSize(), { contentScale: ContentScale.Fit, contentDescription: "Logo de Tales of Memory" }),
       Box(M.fillMaxSize().background(K.veil)), body);
     return MaterialTheme({ colorScheme: { primary: K.accent, onPrimary: K.onAccent } }, Surface({ color: K.ground, contentColor: K.ink }, frame));
   },
