@@ -1,8 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Down to 1 cell on each side: 2 x 1 lying shows the clip's thumbnail, 1 x 2 upright its Short. -->
+<!-- Down to 1 cell on each side: 2 x 1 lying shows the clip's thumbnail, 1 x 2 upright its Short.
+     Placed with the default pace; its settings (long press) change it. -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:configure="io.github.joalien.tom.widget.ConfigActivity"
+    android:widgetFeatures="reconfigurable|configuration_optional"
     android:description="@string/widget_description"
-    android:initialLayout="@layout/widget"
+    android:initialLayout="@layout/widget_3"
     android:minWidth="110dp"
     android:minHeight="40dp"
     android:minResizeWidth="40dp"

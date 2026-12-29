@@ -1,10 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Tales of Memory</string>
-    <string name="widget_description">Les abonnés, puis chaque clip avec ses vues et son dernier commentaire, toutes les 3 secondes</string>
+    <string name="widget_description">Les abonnés, puis chaque clip avec ses vues et son dernier commentaire, qui défilent seuls ou à la main</string>
     <string name="loading">Chargement…</string>
     <string name="subscribers">Abonnés</string>
     <string name="logo">Logo de Tales of Memory</string>
+    <string name="previous">Vue précédente</string>
+    <string name="next">Vue suivante</string>
+    <string name="settings_title">Défilement du widget</string>
+    <string name="settings_pace">Changer de vue</string>
+    <string name="settings_by_hand">À la main seulement</string>
+    <string name="settings_every">Toutes les %d secondes</string>
+    <string name="settings_arrows">Flèches pour défiler à la main</string>
+    <string name="settings_save">Valider</string>
     <string name="updates_channel">Mises à jour</string>
     <string name="update_ready">Mise à jour du widget prête</string>
     <string name="update_tap">Touche pour l\'installer.</string>

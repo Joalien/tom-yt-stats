@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What lies over the flipper in each layout of the widget: the wait for data, and the arrows. -->
+<merge xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <TextView
+        android:id="@+id/empty"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:padding="8dp"
+        android:text="@string/loading"
+        android:textColor="#FFFFFF"
+        android:textSize="13sp" />
+
+    <include layout="@layout/widget_arrows" />
+</merge>

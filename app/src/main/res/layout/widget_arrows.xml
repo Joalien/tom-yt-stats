@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Turning by hand: a strip on each side, the whole height, so that a thumb finds it. -->
+<merge xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <ImageView
+        android:id="@+id/previous"
+        android:layout_width="28dp"
+        android:layout_height="match_parent"
+        android:layout_gravity="start"
+        android:contentDescription="@string/previous"
+        android:scaleType="center"
+        android:src="@drawable/chevron_left" />
+
+    <ImageView
+        android:id="@+id/next"
+        android:layout_width="28dp"
+        android:layout_height="match_parent"
+        android:layout_gravity="end"
+        android:contentDescription="@string/next"
+        android:scaleType="center"
+        android:src="@drawable/chevron_right" />
+</merge>

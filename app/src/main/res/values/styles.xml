@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- A widget cannot change a flipper's pace by code: each pace is a style, and a layout of its own. -->
+    <style name="Flipper">
+        <item name="android:autoStart">true</item>
+        <item name="android:loopViews">true</item>
+        <item name="android:inAnimation">@android:animator/fade_in</item>
+        <item name="android:outAnimation">@android:animator/fade_out</item>
+    </style>
+    <style name="Flipper.Every3"><item name="android:flipInterval">3000</item></style>
+    <style name="Flipper.Every5"><item name="android:flipInterval">5000</item></style>
+    <style name="Flipper.Every10"><item name="android:flipInterval">10000</item></style>
+    <style name="Flipper.Every30"><item name="android:flipInterval">30000</item></style>
+    <style name="Flipper.ByHand"><item name="android:autoStart">false</item></style>
+</resources>

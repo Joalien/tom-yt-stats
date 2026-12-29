@@ -13,6 +13,7 @@ import android.widget.TextView
 import io.github.joalien.tom.BuildConfig
 import io.github.joalien.tom.data.SnapshotStore
 import io.github.joalien.tom.update.UpdateWorker
+import io.github.joalien.tom.widget.ConfigActivity
 import io.github.joalien.tom.work.RefreshWorker
 import java.text.DateFormat
 import java.util.Date
@@ -37,6 +38,7 @@ class MainActivity : Activity() {
             })
             addView(status)
             addView(button("Actualiser maintenant") { RefreshWorker.now(context) })
+            addView(button("Défilement des widgets") { startActivity(Intent(context, ConfigActivity::class.java)) })
             addView(button("Chercher une mise à jour") { UpdateWorker.now(context) })
             addView(button("Autoriser les mises à jour de l'app") {
                 startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName")))

@@ -13,18 +13,26 @@ import io.github.joalien.tom.data.SnapshotStore
 import java.text.NumberFormat
 import java.util.Locale
 
-/** Gives the flipper of a widget its slides, drawn for that widget's [Shape]. */
+/** Gives the flipper of a widget its slides, drawn for that widget's [Shape], around its arrows if it has them. */
 class SlideService : RemoteViewsService() {
-    override fun onGetViewFactory(intent: Intent): RemoteViewsFactory =
-        SlideFactory(applicationContext, Shape(intent.getBooleanExtra(UPRIGHT, false), intent.getBooleanExtra(COMPACT, false)))
+    override fun onGetViewFactory(intent: Intent): RemoteViewsFactory = SlideFactory(
+        applicationContext,
+        Shape(intent.getBooleanExtra(UPRIGHT, false), intent.getBooleanExtra(COMPACT, false)),
+        arrows = intent.getBooleanExtra(ARROWS, false),
+    )
 
     companion object {
         const val UPRIGHT = "upright"
         const val COMPACT = "compact"
+        const val ARROWS = "arrows"
     }
 }
 
-private class SlideFactory(private val context: Context, private val shape: Shape) : RemoteViewsService.RemoteViewsFactory {
+private class SlideFactory(
+    private val context: Context,
+    private val shape: Shape,
+    private val arrows: Boolean,
+) : RemoteViewsService.RemoteViewsFactory {
     private val store = SnapshotStore(context)
     private val images = Images(context)
     private val numbers = NumberFormat.getIntegerInstance(Locale.FRANCE)
@@ -48,6 +56,9 @@ private class SlideFactory(private val context: Context, private val shape: Shap
             is ClipSlide -> clip(views, slide)
         }
         views.setOnClickFillInIntent(R.id.slide, Intent().setData(Uri.parse(slide.url)))
+        // The words keep clear of the arrows' strips (28 dp).
+        val side = px(if (arrows) 28 else 10)
+        views.setViewPadding(R.id.content, side, px(10), side, px(10))
         return views
     }
 
@@ -85,6 +96,8 @@ private class SlideFactory(private val context: Context, private val shape: Shap
             else -> 5
         })
     }
+
+    private fun px(dp: Int) = (dp * context.resources.displayMetrics.density).toInt()
 
     override fun getLoadingView(): RemoteViews? = null
 
