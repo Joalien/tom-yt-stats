@@ -37,6 +37,7 @@ class MainActivity : Activity() {
                 textSize = 16f
             })
             addView(status)
+            addView(button("Site de Tales of Memory") { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(SITE))) })
             addView(button("Actualiser maintenant") { RefreshWorker.now(context) })
             addView(button("Défilement des widgets") { startActivity(Intent(context, ConfigActivity::class.java)) })
             addView(button("Chercher une mise à jour") { UpdateWorker.now(context) })
@@ -61,5 +62,9 @@ class MainActivity : Activity() {
     private fun button(label: String, onClick: () -> Unit) = Button(this).apply {
         text = label
         setOnClickListener { onClick() }
+    }
+
+    private companion object {
+        const val SITE = "https://www.talesofmemory.com"
     }
 }
